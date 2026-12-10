@@ -1,0 +1,61 @@
+
+pipeline {
+
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Getting source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Compiling C application'
+                sh 'make clean'
+                sh 'make'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executing automated tests'
+                sh 'make test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                echo 'Packaging executable'
+                archiveArtifacts artifacts: 'string_words',
+                                 fingerprint: true
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application locally'
+
+                sh '''
+                    mkdir -p deploy
+                    cp string_words deploy/
+                    echo "Deployment successful"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed!'
+        }
+    }
+}
+
